@@ -2,6 +2,7 @@ package servidor;
 
 import descricao.Area;
 import descricao.Tipo;
+import events.Event;
 
 import java.io.IOException;
 import java.io.ObjectInputStream;
@@ -41,6 +42,11 @@ public abstract class TratadorCliente extends Thread {
             socket.close();
         } catch (IOException ignored) {
         }
+    }
+
+    public synchronized void enviar( Event evento ) throws IOException {
+        out.writeObject(evento);
+        out.flush();
     }
 
     public Area getArea() {

@@ -3,6 +3,7 @@ package servidor;
 import descricao.Area;
 import descricao.Tipo;
 import events.Event;
+import events.sensor.SensorEvent;
 
 import java.io.IOException;
 import java.io.ObjectInputStream;
@@ -24,7 +25,13 @@ public class TratadorSensor extends TratadorCliente {
     protected void atender() throws IOException, ClassNotFoundException {
         while (true) {
             Event leitura = (Event) in.readObject();
-            System.out.println("[Servidor] " + this + " enviou " + leitura.getClass().getSimpleName());
+
+            if(leitura instanceof SensorEvent) {
+                System.out.println("[Servidor] " + this + " enviou " + leitura.getClass().getSimpleName());
+            }
+            else{
+                System.out.println("[Servidor] " + this + "não pode enviar");
+            }
         }
     }
 }
