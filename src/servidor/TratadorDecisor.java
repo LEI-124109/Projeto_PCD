@@ -3,6 +3,7 @@ package servidor;
 import descricao.Area;
 import descricao.Tipo;
 import events.Event;
+import events.highLevelOrder.HighLevelOrderEvent;
 import events.sensor.SensorEvent;
 
 import java.io.IOException;
@@ -25,7 +26,7 @@ public class TratadorDecisor extends TratadorCliente {
     protected void atender() throws IOException, ClassNotFoundException {
         while (true) {
             Event ordem = (Event) in.readObject();
-            if (ordem instanceof SensorEvent) {
+            if (ordem instanceof HighLevelOrderEvent) {
                 System.out.println("[Servidor] " + this + " enviou " + ordem.getClass().getSimpleName());
             } else {
                 System.out.println("[Servidor] " + this + " não pode enviar " + ordem.getClass().getSimpleName());
