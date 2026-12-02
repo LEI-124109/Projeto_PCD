@@ -30,7 +30,7 @@ public class TratadorSensor extends TratadorCliente {
                 System.out.println("[Servidor] " + this + " enviou " + leitura.getClass().getSimpleName());
             }
             else{
-                System.out.println("[Servidor] " + this + "não pode enviar");
+                System.out.println("[Servidor] " + this + "não pode enviar" + leitura.getClass().getSimpleName());
             }
         }
     }
