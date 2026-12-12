@@ -4,18 +4,22 @@ import descricao.Area;
 import descricao.Tipo;
 import events.RegistrationEvent;
 import events.Event;
+import decisor.MotorDecisao;
+import events.highLevelOrder.HighLevelOrderEvent;
+import events.sensor.SensorEvent;
 
 import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.net.Socket;
 
-public class Cliente {
+public class Cliente extends Thread {
 
     protected Tipo tipo;
     protected Area area;
     protected ObjectOutputStream out;
     protected ObjectInputStream in;
+    private MotorDecisao motor = new MotorDecisao();
 
     public Cliente(Tipo tipo, Area area) {
         this.tipo = tipo;
@@ -35,9 +39,17 @@ public class Cliente {
     // Fica ligado até o servidor fechar a ligação.
     public void esperar() throws IOException, ClassNotFoundException {
         while (true) {
-            in.readObject();
+            Event event = (Event) in.readObject();
+
+            if(tipo == Tipo.Decisores && event instanceof SensorEvent) {
+                HighLevelOrderEvent ev = motor.analisar((SensorEvent) event);
+
+            }else if(tipo == Tipo.Realizadores && ev instanceof HighLevelOrderEvent) {
+
+                }
+            }
         }
-    }
+
 
     public synchronized void enviar(Event evento) throws IOException {
         out.writeObject(evento);
