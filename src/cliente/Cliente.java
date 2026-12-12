@@ -43,8 +43,9 @@ public class Cliente extends Thread {
 
             if(tipo == Tipo.Decisores && event instanceof SensorEvent) {
                 HighLevelOrderEvent ev = motor.analisar((SensorEvent) event);
+                enviar(ev);
 
-            }else if(tipo == Tipo.Realizadores && ev instanceof HighLevelOrderEvent) {
+            }else if(tipo == Tipo.Realizadores && event instanceof HighLevelOrderEvent) {
 
                 }
             }
