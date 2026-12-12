@@ -1,8 +1,9 @@
-package servidor;
+package cliente;
 
 import descricao.Area;
 import descricao.Tipo;
 import events.RegistrationEvent;
+import events.Event;
 
 import java.io.IOException;
 import java.io.ObjectInputStream;
@@ -37,6 +38,11 @@ public class Cliente {
         while (true) {
             in.readObject();
         }
+    }
+
+    public synchronized void enviar(Event evento) throws IOException {
+        out.writeObject(evento);
+        out.flush();
     }
 
     // Uso: IP PORTO Area Tipo   (ex.: localhost 8080 Sala Sensor)
