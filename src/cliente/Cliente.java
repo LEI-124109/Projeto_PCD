@@ -28,8 +28,7 @@ public class Cliente {
         out.flush();
         in = new ObjectInputStream(socket.getInputStream());
 
-        out.writeObject(new RegistrationEvent(tipo, area));
-        out.flush();
+        enviar(new RegistrationEvent(tipo, area));
         System.out.println("Ligado como " + tipo + " em " + area);
     }
 
