@@ -46,7 +46,7 @@ public class Cliente extends Thread {
                 enviar(ev);
 
             }else if(tipo == Tipo.Realizadores && event instanceof HighLevelOrderEvent) {
-
+                System.out.println("Recebi a ordem " + event.getClass().getSimpleName());
                 }
             }
         }
