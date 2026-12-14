@@ -2,7 +2,7 @@ package servidor;
 
 import descricao.Area;
 import descricao.Tipo;
-import events.Event;
+
 import events.sensor.SensorEvent;
 
 import java.io.IOException;
@@ -23,14 +23,33 @@ public class TratadorSensor extends TratadorCliente {
 
     @Override
     protected void atender() throws IOException, ClassNotFoundException {
-        while (true) {
-            Event leitura = (Event) in.readObject();
 
-            if(leitura instanceof SensorEvent) {
-                System.out.println("[Servidor] " + this + " enviou " + leitura.getClass().getSimpleName());
-            }
-            else{
-                System.out.println("[Servidor] " + this + "não pode enviar" + leitura.getClass().getSimpleName());
+        while (true) {
+
+            Object objeto = in.readObject();
+
+            if (objeto instanceof SensorEvent) {
+
+                SensorEvent leitura = (SensorEvent) objeto;
+
+                if (leitura.getArea() == area) {
+
+                    if (servidor.getMonitor() != null) {
+                        servidor.getMonitor().atualizarLeitura(leitura);
+                    }
+
+                    servidor.mensagem("[Sensor] " + this + " | " + leitura.getClass().getSimpleName() + " | Valor: " + leitura.getValue());
+                    servidor.getBroker().publicarLeitura(leitura);
+
+                } else {
+
+                    servidor.mensagem("[Servidor] Área inválida.");
+
+                }
+            } else {
+
+                servidor.mensagem("[Servidor] Evento inválido.");
+
             }
         }
     }

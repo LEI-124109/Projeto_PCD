@@ -3,6 +3,9 @@ package servidor;
 import descricao.Area;
 import descricao.Tipo;
 
+import events.ConfirmationEvent;
+import events.highLevelOrder.HighLevelOrderEvent;
+
 import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
@@ -21,8 +24,33 @@ public class TratadorAtuador extends TratadorCliente {
 
     @Override
     protected void atender() throws IOException, ClassNotFoundException {
-        while (true) {
-            in.readObject();
+
+        try {
+            while (true) {
+
+                EventoPendente<HighLevelOrderEvent> pendente = servidor.getBroker().consumirOrdem(id);
+                enviar(pendente.getEvento());
+                Object resposta = in.readObject();
+
+                if (!(resposta instanceof ConfirmationEvent)) {
+                    throw new IOException("Confirmação inválida.");
+                }
+
+                ConfirmationEvent confirmacao = (ConfirmationEvent) resposta;
+
+                if (confirmacao.getArea() != area) {
+                    throw new IOException("Área da confirmação inválida.");
+                }
+
+                boolean confirmado = servidor.getBroker().confirmarOrdem(id, pendente);
+                servidor.mensagem("[Servidor] Consumo da ordem por " + this + ": " + confirmado);
+
+            }
+
+        } catch (InterruptedException e) {
+
+            Thread.currentThread().interrupt();
+
         }
     }
 }

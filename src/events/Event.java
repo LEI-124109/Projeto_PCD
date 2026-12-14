@@ -1,6 +1,7 @@
 package events;
 
 import descricao.Area;
+
 import java.io.Serializable;
 
 public abstract class Event implements Serializable {
@@ -12,9 +13,7 @@ public abstract class Event implements Serializable {
     protected Event(Area area) {
 
         if (area == null) {
-            throw new IllegalArgumentException(
-                    "A zona não pode ser nula."
-            );
+            throw new IllegalArgumentException("A zona não pode ser nula.");
         }
 
         this.area = area;
@@ -30,4 +29,3 @@ public abstract class Event implements Serializable {
         return timestamp;
     }
 }
-

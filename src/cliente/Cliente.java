@@ -2,11 +2,14 @@ package cliente;
 
 import descricao.Area;
 import descricao.Tipo;
+
+import events.ConfirmationEvent;
 import events.RegistrationEvent;
 import events.Event;
-import decisor.MotorDecisao;
 import events.highLevelOrder.HighLevelOrderEvent;
 import events.sensor.SensorEvent;
+
+import decisor.MotorDecisao;
 
 import java.io.IOException;
 import java.io.ObjectInputStream;
@@ -22,43 +25,60 @@ public class Cliente extends Thread {
     private MotorDecisao motor = new MotorDecisao();
 
     public Cliente(Tipo tipo, Area area) {
+
         this.tipo = tipo;
         this.area = area;
+
     }
 
     public void ligar(String ip, int porto) throws IOException {
+
         Socket socket = new Socket(ip, porto);
+
         out = new ObjectOutputStream(socket.getOutputStream());
         out.flush();
         in = new ObjectInputStream(socket.getInputStream());
 
         enviar(new RegistrationEvent(tipo, area));
         System.out.println("Ligado como " + tipo + " em " + area);
+
     }
 
-    // Fica ligado até o servidor fechar a ligação.
     public void esperar() throws IOException, ClassNotFoundException {
+
         while (true) {
+
             Event event = (Event) in.readObject();
 
-            if(tipo == Tipo.Decisores && event instanceof SensorEvent) {
-                HighLevelOrderEvent ev = motor.analisar((SensorEvent) event);
-                enviar(ev);
+            if (tipo == Tipo.Decisores && event instanceof SensorEvent) {
 
-            }else if(tipo == Tipo.Realizadores && event instanceof HighLevelOrderEvent) {
+                SensorEvent leitura = (SensorEvent) event;
+                enviar(new ConfirmationEvent(leitura.getArea()));
+
+                System.out.println("Recebi a leitura " + leitura.getClass().getSimpleName() + " | Valor: " + leitura.getValue());
+
+                HighLevelOrderEvent ordem = motor.analisar(leitura);
+                enviar(ordem);
+
+            } else if (tipo == Tipo.Realizadores && event instanceof HighLevelOrderEvent) {
+
+                enviar(new ConfirmationEvent(event.getArea()));
+
                 System.out.println("Recebi a ordem " + event.getClass().getSimpleName());
-                }
+
             }
         }
-
-
-    public synchronized void enviar(Event evento) throws IOException {
-        out.writeObject(evento);
-        out.flush();
     }
 
-    // Uso: IP PORTO Area Tipo   (ex.: localhost 8080 Sala Sensor)
+    public synchronized void enviar(Event evento) throws IOException {
+
+        out.writeObject(evento);
+        out.flush();
+
+    }
+
     public static void main(String[] args) throws Exception {
+
         String ip = args[0];
         int porto = Integer.parseInt(args[1]);
         Area area = Area.valueOf(args[2]);
@@ -67,5 +87,6 @@ public class Cliente extends Thread {
         Cliente cliente = new Cliente(tipo, area);
         cliente.ligar(ip, porto);
         cliente.esperar();
+
     }
 }

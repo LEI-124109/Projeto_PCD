@@ -1,6 +1,5 @@
 package descricao;
 
 public enum ModoClima {
-    Desligado,Aquecimento,Arrefecimento
+    Desligado,Aquecimento,Arrefecimento, Ventilacao
 }
-

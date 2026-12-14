@@ -2,6 +2,7 @@ package servidor;
 
 import descricao.Area;
 import descricao.Tipo;
+
 import events.Event;
 
 import java.io.IOException;
@@ -19,12 +20,14 @@ public abstract class TratadorCliente extends Thread {
     protected int id;
 
     public TratadorCliente(Servidor servidor, Socket socket, ObjectInputStream in, ObjectOutputStream out, Area area) {
+
         this.servidor = servidor;
         this.socket = socket;
         this.in = in;
         this.out = out;
         this.area = area;
         this.id = servidor.novoId();
+
     }
 
     public abstract Tipo getTipo();
@@ -33,24 +36,41 @@ public abstract class TratadorCliente extends Thread {
 
     @Override
     public void run() {
+
         try {
+
             atender();
+
         } catch (IOException | ClassNotFoundException e) {
-        }
-        servidor.remover(this);
-        try {
-            socket.close();
-        } catch (IOException ignored) {
+
+            System.out.println("[Servidor] Ligação terminada: " + this);
+
+        } finally {
+
+            servidor.remover(this);
+
+            try {
+
+                socket.close();
+
+            } catch (IOException ignored) {
+            }
         }
     }
 
-    public synchronized void enviar( Event evento ) throws IOException {
+    public synchronized void enviar(Event evento) throws IOException {
+
         out.writeObject(evento);
         out.flush();
+
     }
 
     public Area getArea() {
         return area;
+    }
+
+    public int getClienteId() {
+        return id;
     }
 
     @Override

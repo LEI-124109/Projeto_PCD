@@ -1,6 +1,7 @@
 package decisor;
 
 import descricao.ModoClima;
+
 import events.sensor.*;
 import events.highLevelOrder.*;
 
@@ -19,52 +20,30 @@ public class MotorDecisao {
         if (evento instanceof TemperatureSensorEvent) {
 
             if (valor < temperaturaMinima) {
-                return new AreaTemperatureOrderEvent(
-                        evento.getArea(),
-                        ModoClima.Aquecimento,
-                        temperaturaMinima + 2
-                );
+                return new AreaTemperatureOrderEvent(evento.getArea(), ModoClima.Aquecimento, temperaturaMinima + 2);
             }
 
             if (valor > temperaturaMaxima) {
-                return new AreaTemperatureOrderEvent(
-                        evento.getArea(),
-                        ModoClima.Arrefecimento,
-                        temperaturaMaxima - 2
-                );
+                return new AreaTemperatureOrderEvent(evento.getArea(), ModoClima.Arrefecimento, temperaturaMaxima - 2);
             }
 
-            return new AreaTemperatureOrderEvent(
-                    evento.getArea(),
-                    ModoClima.Desligado,
-                    -1
-            );
+            return new AreaTemperatureOrderEvent(evento.getArea(), ModoClima.Desligado, -1);
+
         }
 
         if (evento instanceof LightSensorEvent) {
-            return new AreaLightingOrderEvent(
-                    evento.getArea(),
-                    valor < luminosidadeMinima
-            );
+            return new AreaLightingOrderEvent(evento.getArea(), valor < luminosidadeMinima);
         }
 
         if (evento instanceof HumiditySensorEvent) {
-            return new AreaVentilationOrderEvent(
-                    evento.getArea(),
-                    valor > humidadeMaxima
-            );
+            return new AreaVentilationOrderEvent(evento.getArea(), valor > humidadeMaxima);
         }
 
         if (evento instanceof GroundMoistureSensorEvent) {
-            return new AreaIrrigationOrderEvent(
-                    evento.getArea(),
-                    valor < humidadeSoloMinima
-            );
+            return new AreaIrrigationOrderEvent(evento.getArea(), valor < humidadeSoloMinima);
         }
 
-        throw new IllegalArgumentException(
-                "Tipo de sensor não suportado."
-        );
+        throw new IllegalArgumentException("Tipo de sensor não suportado.");
 
     }
 }
